@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aldi List</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aldi List">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#5b2bd6">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1fb,#121016);--card:light-dark(#fff,#1d1a24);--ink:light-dark(#1d1530,#f1eefa);--mute:light-dark(#6d6680,#a39db3);--line:light-dark(#e4def2,#302b3b);--vi:#5b2bd6;--visoft:light-dark(#ebe4fc,#2d2347)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{background:var(--vi);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 0;position:sticky;top:0;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+h1{margin:0;font-size:34px;font-weight:900;letter-spacing:-.5px}
+.sum{text-align:right;font-size:14px;opacity:.92}.sum b{display:block;font-size:24px}
+nav{display:flex;margin-top:10px}
+nav button{flex:1;border:0;background:none;color:#fff;opacity:.7;font-weight:700;padding:11px 4px;border-bottom:4px solid transparent;min-height:44px}
+nav button[aria-current=page]{opacity:1;border-color:#fff}
+.add{display:flex;gap:8px;margin:14px 0 0;position:relative}
+.add input{flex:1;min-width:0;height:48px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;font-size:17px}
+.btn{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;padding:0 14px}
+.pri{background:var(--vi);border-color:var(--vi);color:#fff}
+.hint{color:var(--mute);font-size:14px;margin:6px 2px 0}
+.sug{position:absolute;left:0;right:0;top:52px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;z-index:4;overflow:hidden;box-shadow:0 8px 24px #0002}
+.sug button{display:flex;justify-content:space-between;width:100%;border:0;background:none;padding:12px;text-align:left;border-top:1px solid var(--line)}
+.sug button:first-child{border-top:0}
+.sug small{color:var(--mute)}
+.aisle{margin:18px 0 0}
+.aisle h2{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--vi);font-weight:800}
+@media (prefers-color-scheme:dark){.aisle h2{color:#b9a2ff}}
+.aisle h2 small{color:var(--mute);text-transform:none;letter-spacing:0;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;margin:0 0 6px;min-height:52px}
+.tick{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--vi);background:none;display:grid;place-items:center;color:#fff;font-weight:900;padding:0}
+.row.got .tick{background:var(--vi)}
+.nm{flex:1;min-width:0;border:0;background:none;text-align:left;padding:8px 0;font-weight:600}
+.row.got .nm{text-decoration:line-through;color:var(--mute)}
+.nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.pr{color:var(--mute);font-size:14px;white-space:nowrap}
+.ic{flex:none;width:40px;height:40px;border:0;border-radius:10px;background:var(--visoft);font-weight:800;color:var(--vi);padding:0}
+@media (prefers-color-scheme:dark){.ic{color:#cbb9ff}}
+.ic.on{background:none;color:var(--mute);font-weight:600;width:auto;padding:0 6px;font-size:13px}
+.empty{text-align:center;color:var(--mute);margin:40px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:16px 0 0}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0 0 10px;color:var(--mute);font-size:14px}
+textarea{width:100%;min-height:130px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px;font-size:15px}
+.bar{display:flex;gap:8px;flex-wrap:wrap}.bar .btn{flex:1}
+.rv{border-top:1px solid var(--line);padding:10px 0}
+.rv .raw{font-family:ui-monospace,monospace;font-size:13px;color:var(--mute)}
+.rv select,.rv input,.ed select,.ed input{width:100%;height:42px;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:0 8px;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:600;min-height:40px}
+.newq{background:var(--visoft);border-radius:14px;padding:12px;margin:12px 0 0}
+.ov{position:fixed;inset:0;background:#0006;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.ed label{display:block;font-weight:600;margin:10px 0 0;font-size:14px}
+.ar{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+.ar span{flex:1;font-weight:600}
+.ar button{width:40px;height:40px}
+.foot{text-align:center;color:var(--mute);font-size:13px;margin:30px 0 calc(30px + env(safe-area-inset-bottom))}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;transition:transform .2s;z-index:30;white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><h1>Aldi List</h1><div class="sum" id="sum"></div></div>
+  <nav><button id="tList" aria-current="page">This week</button><button id="tAgain">Buy again</button><button id="tMore">Receipts</button></nav>
+</div></header>
+
+<main class="wrap">
+  <form class="add" id="addF" autocomplete="off">
+    <input id="addIn" enterkeyhint="done" placeholder="Add: eggs, 2 strawberries, salami" aria-label="Add items">
+    <button class="btn pri" type="submit">Add</button>
+    <div class="sug" id="sug" hidden></div>
+  </form>
+  <p class="hint" id="addHint">Separate items with commas. Tap the keyboard's mic to say them.</p>
+  <div id="newQ"></div>
+
+  <section id="vList"></section>
+  <section id="vAgain" hidden></section>
+  <section id="vMore" hidden>
+    <div class="card">
+      <h3>Read a receipt</h3>
+      <p>In Photos, open your receipt photo, press and hold on the text, tap <b>Select All</b>, then <b>Copy</b>. Paste it here.</p>
+      <textarea id="rcIn" placeholder="Paste receipt text here"></textarea>
+      <div class="bar" style="margin-top:8px"><button class="btn" id="rcPaste" type="button">Paste</button><button class="btn pri" id="rcGo" type="button">Read it</button></div>
+      <div id="rcOut"></div>
+    </div>
+    <div class="card">
+      <h3>Aisle order</h3>
+      <p>Put the aisles in the order you walk the store.</p>
+      <div id="aisles"></div>
+      <div class="bar" style="margin-top:8px"><button class="btn" id="aAdd" type="button">+ New aisle</button></div>
+    </div>
+    <div class="card">
+      <h3>Backup</h3>
+      <p>Your list is saved on this phone only. Back up now and then.</p>
+      <div class="bar"><button class="btn" id="bkSave" type="button">Back up</button><button class="btn" id="bkLoad" type="button">Restore</button></div>
+      <input id="bkFile" type="file" accept="application/json,.json" hidden>
+      <p id="bkMsg" role="status" style="margin:8px 0 0;min-height:1em"></p>
+    </div>
+  </section>
+  <p class="foot">© 2026 Bob (bobpoz-1486). All rights reserved.</p>
+</main>
+<div id="ov" class="ov" hidden><div class="sheet ed" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const KEY='aldi-app-state';
+const SEED=[["Strawberries","Fruit",2,4.35],["Green grapes","Fruit",1,3.56],["Pink Lady apples","Fruit",1,4.99],["4 ct. muffins","Bread",1,3.89],["Bread or rolls","Bread",1,null],["Large eggs","Eggs & milk",2,1.96],["Egg whites","Eggs & milk",1,4.79],["Cottage cheese","Cottage cheese",1,2.95],["Low sugar Greek yogurt","Yogurt",1,4.99],["Goldfish crackers","Snacks",1,4.64],["White cheddar puffs","Snacks",1,2.99],["Pretzel sticks","Snacks",1,2.19],["Kettle chips","Snacks",1,1.89],["Sweet potatoes","Veggies",1,2.49],["Chicken breast","Meat",1,9.26],["80% ground beef patties","Meat",1,7.36],["Pasta sauce 24 oz","Sauces",1,1.89],["Pizza sauce","Sauces",1,1.09],["String cheese","Cheese & lunch meat",1,3.09],["Shredded mozzarella","Cheese & lunch meat",1,3.29],["Mexican shredded cheese","Cheese & lunch meat",1,2.79],["Deli sliced salami","Cheese & lunch meat",1,3.19],["Turkey pepperoni","Cheese & lunch meat",1,2.89]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>"$"+Number(v).toFixed(2);
+const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+function seed(){const items={};SEED.forEach(([name,aisle,qty,price],i)=>{const id="s"+i;items[id]={name,aisle,qty,price,on:true,n:qty,got:false,last:null,buys:0}});
+  return {v:1,aisles:[...new Set(SEED.map(s=>s[1]))],items,alias:{}}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+if(!S||!S.items)S=seed();
+S.alias=S.alias||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Phone storage is full")}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),1800)}
+const items=()=>Object.entries(S.items).map(([id,v])=>({id,...v}));
+const aisleIx=a=>{const i=S.aisles.indexOf(a);return i<0?999:i};
+const byAisle=list=>{const g=new Map();list.sort((a,b)=>aisleIx(a.aisle)-aisleIx(b.aisle)||a.name.localeCompare(b.name)).forEach(x=>{if(!g.has(x.aisle))g.set(x.aisle,[]);g.get(x.aisle).push(x)});return [...g]};
+
+// ---------- matching names (typed words and receipt lines) ----------
+const STOP=new Set(["the","of","a","an","ct","oz","lb","lbs","pk","ea","each","pack","count","or","and"]);
+const norm=s=>String(s).toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9% ]+/g," ").replace(/\s+/g," ").trim();
+const toks=s=>norm(s).split(" ").filter(t=>t&&!STOP.has(t)&&!/^\d+(\.\d+)?$/.test(t)).map(t=>t.length>4&&t.endsWith("es")&&!t.endsWith("ses")?t.slice(0,-2):t.length>3&&t.endsWith("s")?t.slice(0,-1):t);
+function subseq(a,b){let i=0;for(const c of b)if(c===a[i])i++;return i===a.length}
+function tokHit(r,t){if(r===t)return 1;if(r.length>=3&&(t.startsWith(r)||r.startsWith(t)&&t.length>=3))return .9;
+  if(r.length>=3&&r[0]===t[0]&&subseq(r,t))return .8;return 0}
+function score(text,name){const R=toks(text),T=toks(name);if(!R.length||!T.length)return 0;
+  let hit=0;for(const r of R){let best=0;for(const t of T)best=Math.max(best,tokHit(r,t));hit+=best}
+  let cov=0;for(const t of T){let best=0;for(const r of R)best=Math.max(best,tokHit(r,t));cov+=best}
+  return Math.min(hit/R.length,1)*.6+Math.min(cov/T.length,1)*.4}
+function bestMatch(text,min){const a=S.alias[norm(text)];if(a&&S.items[a])return {id:a,s:1};
+  let best=null;for(const it of items()){const s=score(text,it.name);if(!best||s>best.s)best={id:it.id,s}}
+  return best&&best.s>=min?best:null}
+
+// ---------- adding by typing or talking ----------
+// every typed word must be found in the item's name; the closest such item wins, preferring ones on this week's list
+function typedMatch(text){const R=toks(text);if(!R.length)return null;let best=null;
+  for(const it of items()){const T=toks(it.name);if(!R.every(r=>T.some(t=>tokHit(r,t)>=.9)))continue;
+    const sc=score(text,it.name)+(it.on&&!it.got?.05:0)+(it.buys||0)*.001;if(!best||sc>best.s)best={id:it.id,s:sc}}
+  return best||bestMatch(text,.8)}
+const WORDN={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,a:1,an:1};
+function parseLine(s){s=s.trim().replace(/\.$/,"");let n=1,m;
+  if(m=s.match(/^(\d+)\s*x?\s+(.+)$/i)){n=+m[1];s=m[2]}
+  else if(m=s.match(/^(one|two|three|four|five|six|seven|eight|nine|ten)\s+(.+)$/i)){n=WORDN[m[1].toLowerCase()];s=m[2]}
+  else if(m=s.match(/^(.+?)\s*[x×]\s*(\d+)$/i)){n=+m[2];s=m[1]}
+  return {name:s.trim(),n:Math.max(1,Math.min(99,n))}}
+let pend=[]; // new items waiting for an aisle
+function addText(text){const parts=text.split(/,|;|\n|\band\b|\bthen\b/i).map(x=>x.trim()).filter(Boolean);let added=0;
+  for(const p of parts){const {name,n}=parseLine(p);if(!name)continue;
+    const exact=items().find(it=>norm(it.name)===norm(name));const m=exact?{id:exact.id}:typedMatch(name);
+    if(m){putOn(m.id,n,parts.length===1);added++}
+    else pend.push({name:name.charAt(0).toUpperCase()+name.slice(1),n})}
+  save();render();if(added)toast(added===1?"Added":"Added "+added+" items")}
+function putOn(id,n,bump){const it=S.items[id];if(it.on&&!it.got){if(bump)it.n=(it.n||1)+n;else if(n>1)it.n=n}else{it.on=true;it.got=false;it.n=n>1?n:(it.qty||1)}}
+function renderNew(){const q=pend[0];if(!q){$("newQ").innerHTML="";return}
+  $("newQ").innerHTML=`<div class="newq"><b>${esc(q.name)}${q.n>1?" ×"+q.n:""}</b> is new. Which aisle is it in?
+   <div class="chips">${S.aisles.map((a,i)=>`<button data-pa="${i}">${esc(a)}</button>`).join("")}<button data-pa="new">+ New aisle</button><button data-pa="skip">Skip</button></div></div>`}
+$("newQ").onclick=e=>{const b=e.target.closest("[data-pa]");if(!b)return;const q=pend.shift();const v=b.dataset.pa;
+  let aisle=null;if(v==="new"){aisle=(prompt("Name of the new aisle")||"").trim();if(!aisle){pend.unshift(q);return}if(!S.aisles.includes(aisle))S.aisles.push(aisle)}
+  else if(v!=="skip")aisle=S.aisles[+v];
+  if(aisle){S.items[uid()]={name:q.name,aisle,qty:q.n,price:null,on:true,n:q.n,got:false,last:null,buys:0};save();toast("Added "+q.name)}
+  render()};
+$("addF").onsubmit=e=>{e.preventDefault();const v=$("addIn").value.trim();if(!v)return;$("addIn").value="";$("sug").hidden=true;addText(v)};
+$("addIn").oninput=()=>{const v=$("addIn").value;const last=v.split(/,|;/).pop().trim();
+  if(last.length<2){$("sug").hidden=true;return}const nm=parseLine(last).name;
+  const list=items().map(it=>({it,s:norm(it.name).includes(norm(nm))?2:score(nm,it.name)})).filter(x=>x.s>=.5).sort((a,b)=>b.s-a.s).slice(0,5);
+  $("sug").innerHTML=list.map(({it})=>`<button type="button" data-sg="${it.id}"><span>${esc(it.name)}</span><small>${it.on&&!it.got?"on list":esc(it.aisle)}</small></button>`).join("");
+  $("sug").hidden=!list.length};
+$("sug").onclick=e=>{const b=e.target.closest("[data-sg]");if(!b)return;const v=$("addIn").value;const parts=v.split(/,|;/);const {n}=parseLine(parts.pop());
+  putOn(b.dataset.sg,n,true);$("addIn").value=parts.length?parts.join(",")+", ":"";$("sug").hidden=true;save();render();toast("Added "+S.items[b.dataset.sg].name);$("addIn").focus()};
+document.addEventListener("click",e=>{if(!e.target.closest(".add"))$("sug").hidden=true});
+
+// ---------- views ----------
+let view="list";
+function show(v){view=v;$("vList").hidden=v!=="list";$("vAgain").hidden=v!=="again";$("vMore").hidden=v!=="more";
+  $("tList").setAttribute("aria-current",v==="list"?"page":"false");$("tAgain").setAttribute("aria-current",v==="again"?"page":"false");$("tMore").setAttribute("aria-current",v==="more"?"page":"false");render();scrollTo(0,0)}
+$("tList").onclick=()=>show("list");$("tAgain").onclick=()=>show("again");$("tMore").onclick=()=>show("more");
+
+function render(){
+  const on=items().filter(i=>i.on),left=on.filter(i=>!i.got);
+  const est=left.reduce((a,i)=>a+(i.price!=null?i.price*(i.n||1):0),0);
+  $("sum").innerHTML=on.length?`<b>${left.length} left</b>${est?"about "+money(est):""}`:"<b>List empty</b>";
+  renderNew();
+  if(view==="list"){
+    if(!on.length){$("vList").innerHTML=`<p class="empty">Nothing on this week's list.<br>Add items above or from <b>Buy again</b>.</p>`;return}
+    const got=on.filter(i=>i.got).length;
+    $("vList").innerHTML=byAisle(on).map(([a,l])=>{const nl=l.filter(i=>!i.got).length;
+      l.sort((x,y)=>(x.got-y.got));
+      return `<div class="aisle"><h2>${esc(a)}<small>${nl?nl+" left":"done"}</small></h2>${l.map(i=>`<div class="row${i.got?" got":""}">
+      <button class="tick" data-tk="${i.id}" aria-label="${i.got?"Untick":"Tick off"} ${esc(i.name)}">${i.got?"✓":""}</button>
+      <button class="nm" data-ed="${i.id}">${esc(i.name)}${(i.n||1)>1?" ×"+i.n:""}${i.price!=null?`<small>${money(i.price)}${(i.n||1)>1?" each":""}</small>`:""}</button>
+      </div>`).join("")}</div>`}).join("")+
+      (got?`<div class="bar" style="margin-top:18px"><button class="btn pri" id="finish">Done shopping: clear ${got} ticked item${got>1?"s":""}</button></div>`:"")+
+      `<p class="hint" style="text-align:center;margin-top:12px">Tap a circle to tick it off. Tap a name to change it.</p>`;
+  }
+  if(view==="again"){
+    const all=items();
+    $("vAgain").innerHTML=`<p class="hint" style="margin-top:14px">Everything you've bought. Tap + to put it on this week's list.</p>`+byAisle(all).map(([a,l])=>`<div class="aisle"><h2>${esc(a)}</h2>${l.map(i=>`<div class="row">
+      <button class="nm" data-ed="${i.id}">${esc(i.name)}<small>${[i.price!=null?money(i.price):"",i.last?"last bought "+i.last.slice(5).replace("-","/"):""].filter(Boolean).join(" · ")}</small></button>
+      ${i.on&&!i.got?`<button class="ic on" data-off="${i.id}">On list ✓</button>`:`<button class="ic" data-on="${i.id}" aria-label="Add ${esc(i.name)}">+</button>`}
+      </div>`).join("")}</div>`).join("");
+  }
+  if(view==="more")renderAisles();
+}
+document.body.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.tk){const it=S.items[d.tk];it.got=!it.got;save();render();return}
+  if(d.on){putOn(d.on,S.items[d.on].qty||1,false);save();render();toast("Added "+S.items[d.on].name);return}
+  if(d.off){S.items[d.off].on=false;save();render();return}
+  if(d.ed){openEd(d.ed);return}
+  if(b.id==="finish"){const t=today();let n=0;for(const it of Object.values(S.items))if(it.on&&it.got){it.on=false;it.got=false;it.last=t;it.buys=(it.buys||0)+1;n++}save();render();toast("Cleared "+n+" items");return}
+});
+
+// ---------- edit an item ----------
+function openEd(id){const it=S.items[id];
+  $("sheet").innerHTML=`<h3 style="margin:0">Edit item</h3>
+  <label>Name<input id="eName" value="${esc(it.name)}"></label>
+  <label>Aisle<select id="eAisle">${S.aisles.map(a=>`<option${a===it.aisle?" selected":""}>${esc(a)}</option>`).join("")}</select></label>
+  <label>How many${it.on?" this week":""}<input id="eN" inputmode="numeric" value="${it.on?it.n||1:it.qty||1}"></label>
+  <label>Price each ($)<input id="ePrice" inputmode="decimal" value="${it.price!=null?it.price:""}" placeholder="unknown"></label>
+  <div class="bar" style="margin-top:14px">${it.on?`<button class="btn" id="eOff">Take off list</button>`:`<button class="btn" id="eOn">Put on list</button>`}<button class="btn" id="eDel">Delete for good</button></div>
+  <div class="bar" style="margin-top:8px"><button class="btn" id="eCancel">Cancel</button><button class="btn pri" id="eSave">Save</button></div>`;
+  $("ov").hidden=false;
+  const close=()=>{$("ov").hidden=true};
+  $("eCancel").onclick=close;
+  $("eSave").onclick=()=>{const name=$("eName").value.trim();if(!name){$("eName").focus();return}
+    const n=Math.max(1,parseInt($("eN").value)||1),p=parseFloat(String($("ePrice").value).replace(/[^0-9.]/g,""));
+    Object.assign(it,{name,aisle:$("eAisle").value,price:isFinite(p)?p:null});if(it.on)it.n=n;else it.qty=n;it.qty=n;save();close();render()};
+  if($("eOff"))$("eOff").onclick=()=>{it.on=false;it.got=false;save();close();render()};
+  if($("eOn"))$("eOn").onclick=()=>{putOn(id,it.qty||1,false);save();close();render()};
+  $("eDel").onclick=()=>{const b=$("eDel");if(b.textContent!=="Tap to confirm"){b.textContent="Tap to confirm";return}
+    delete S.items[id];for(const k in S.alias)if(S.alias[k]===id)delete S.alias[k];save();close();render();toast("Deleted")};
+}
+$("ov").onclick=e=>{if(e.target===$("ov"))$("ov").hidden=true};
+
+// ---------- aisles ----------
+function renderAisles(){$("aisles").innerHTML=S.aisles.map((a,i)=>`<div class="ar"><span>${esc(a)}</span><button class="btn" data-au="${i}" aria-label="Move ${esc(a)} up">↑</button><button class="btn" data-ad="${i}" aria-label="Move ${esc(a)} down">↓</button></div>`).join("")}
+$("aisles").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+(b.dataset.au??b.dataset.ad),j=b.dataset.au!=null?i-1:i+1;
+  if(j<0||j>=S.aisles.length)return;[S.aisles[i],S.aisles[j]]=[S.aisles[j],S.aisles[i]];save();renderAisles()};
+$("aAdd").onclick=()=>{const a=(prompt("Name of the new aisle")||"").trim();if(a&&!S.aisles.includes(a)){S.aisles.push(a);save();renderAisles()}};
+
+// ---------- receipt text ----------
+const SKIP=/(sub ?total|total|tax|balance|change|cash|visa|master|debit|credit|card|approved|auth|account|chip|tend|amount|savings|you saved|thank|store|aldi|www|receipt|ref|tran|items? sold|coupon|reg\b|cashier|date|time)/i;
+let rc=[];
+$("rcPaste").onclick=async()=>{try{$("rcIn").value=await navigator.clipboard.readText()}catch(e){toast("Long-press the box and tap Paste")}};
+$("rcGo").onclick=()=>{
+  const lines=$("rcIn").value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);rc=[];let atQ=null,pendName=null;
+  for(let k=0;k<lines.length;k++){let l=lines[k];
+    if(SKIP.test(l))continue;
+    let q=l.match(/^(\d+)\s*@\s*\$?(\d+\.\d{2})\s*(?:ea|each)?\s*$/i);
+    if(q){const prev=rc[rc.length-1],qn=+q[1],qe=+q[2];
+      if(prev&&prev.n===1&&Math.abs(prev.total-qn*qe)<.02){prev.n=qn;prev.each=qe}else atQ={n:qn,each:qe};continue}
+    let m=l.match(/^(.*?[a-z].*?)\s+\$?(\d+\.\d{2})\s*-?\s*[A-Z*]{0,2}\s*$/i);
+    if(!m&&pendName&&/^\$?\d+\.\d{2}\s*-?\s*[A-Z*]{0,2}$/i.test(l))m=[0,pendName,l.match(/\d+\.\d{2}/)[0]];
+    if(!m){pendName=/[a-z]{2}/i.test(l)&&!/\d+\.\d{2}/.test(l)?l:null;continue}
+    pendName=null;
+    let text=m[1].replace(/^\d{4,}\s+/,"").replace(/\s+\d{4,}$/,"").trim(),total=+m[2],n=1,mm;
+    if(mm=text.match(/^(\d+)\s*@\s*\$?(\d+\.\d{2})\s*(.*)$/)){n=+mm[1];text=mm[3]||text}
+    if(!/[a-z]{2}/i.test(text)||total<=0)continue;
+    let each=total/n;
+    if(atQ&&Math.abs(total-atQ.n*atQ.each)<.02){n=atQ.n;each=atQ.each}atQ=null;
+    const best=bestMatch(text,.55);
+    rc.push({text,total,n,each,id:best?best.id:"new",name:text.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()),aisle:best?S.items[best.id].aisle:S.aisles[0]});
+  }
+  renderRc()};
+function renderRc(){if(!rc.length){$("rcOut").innerHTML=`<p style="margin-top:10px">No items with prices found. Try copying the receipt again.</p>`;return}
+  const opts=items().sort((a,b)=>a.name.localeCompare(b.name));
+  $("rcOut").innerHTML=`<p style="margin-top:12px"><b>${rc.length} items found.</b> Check each match, then tap Save.</p>`+rc.map((r,i)=>`<div class="rv">
+    <div class="raw">${esc(r.text)} · ${money(r.total)}${r.n>1?` (${r.n} @ ${money(r.each)})`:""}</div>
+    <select data-ri="${i}"><option value="skip"${r.id==="skip"?" selected":""}>Skip this line</option><option value="new"${r.id==="new"?" selected":""}>New item…</option>${opts.map(o=>`<option value="${o.id}"${o.id===r.id?" selected":""}>${esc(o.name)}</option>`).join("")}</select>
+    ${r.id==="new"?`<input data-rn="${i}" value="${esc(r.name)}" aria-label="New item name"><select data-ra="${i}">${S.aisles.map(a=>`<option${a===r.aisle?" selected":""}>${esc(a)}</option>`).join("")}</select>`:""}
+  </div>`).join("")+`<div class="bar" style="margin-top:10px"><button class="btn" id="rcX" type="button">Cancel</button><button class="btn pri" id="rcSave" type="button">Save prices</button></div>
+  <p class="hint">Matched items get the new price and today's date. Items ticked on your list stay as they are.</p>`;
+}
+$("rcOut").addEventListener("change",e=>{const t=e.target,d=t.dataset;
+  if(d.ri!=null){rc[+d.ri].id=t.value;renderRc()}if(d.rn!=null)rc[+d.rn].name=t.value;if(d.ra!=null)rc[+d.ra].aisle=t.value});
+$("rcOut").addEventListener("input",e=>{const d=e.target.dataset;if(d.rn!=null)rc[+d.rn].name=e.target.value});
+$("rcOut").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.id==="rcX"){rc=[];$("rcOut").innerHTML="";return}
+  if(b.id!=="rcSave")return;const t=today();let up=0,nw=0;
+  for(const r of rc){if(r.id==="skip")continue;let id=r.id;
+    if(id==="new"){if(!r.name.trim())continue;id=uid();S.items[id]={name:r.name.trim(),aisle:r.aisle,qty:r.n,price:null,on:false,n:r.n,got:false,last:null,buys:0};nw++}else up++;
+    const it=S.items[id];it.price=Math.round(r.each*100)/100;it.last=t;it.buys=(it.buys||0)+1;S.alias[norm(r.text)]=id}
+  save();rc=[];$("rcOut").innerHTML="";$("rcIn").value="";render();toast(`Updated ${up} price${up===1?"":"s"}${nw?`, ${nw} new`:""}`)});
+
+// ---------- backup ----------
+{
+  const msg=t=>{$("bkMsg").textContent=t};
+  $("bkSave").onclick=async()=>{const file=new File([JSON.stringify({app:"aldi-list",v:1,savedAt:new Date().toISOString(),state:S},null,1)],"aldi-backup-"+today()+".json",{type:"application/json"});
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Aldi list backup"});msg("Backup ready. Save it to Files or iCloud Drive.");return}}catch(e){if(e&&e.name==="AbortError")return}
+    const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);msg("Backup downloaded: "+file.name)};
+  let pending=null,t=0;const reset=()=>{pending=null;clearTimeout(t);$("bkLoad").textContent="Restore"};
+  $("bkLoad").onclick=()=>{if(!pending){$("bkFile").click();return}const d=pending;reset();S=d.state;S.alias=S.alias||{};save();render();msg("Restored the backup from "+String(d.savedAt||"").slice(0,10))};
+  $("bkFile").onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;let d=null;try{d=JSON.parse(await f.text())}catch(x){}
+    if(!d||d.app!=="aldi-list"||!d.state||!d.state.items){msg("That file isn't an Aldi list backup.");return}
+    pending=d;$("bkLoad").textContent=`Tap to replace with ${Object.keys(d.state.items).length} items`;msg("This replaces your list on this phone.");t=setTimeout(()=>{reset();msg("")},10000)};
+}
+render();
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
